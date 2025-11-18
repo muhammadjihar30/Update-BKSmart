@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Validasi NIS & Nomor HP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+        .demo-card {
+            border-radius: 1rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card demo-card">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <i class="bi bi-phone text-primary" style="font-size: 3rem;"></i>
+                            <h3 class="fw-bold mt-3">Demo Validasi Nama, Email, NIS & Nomor HP</h3>
+                            <p class="text-muted">Coba input format yang tidak sesuai atau karakter aneh</p>
+                        </div>
+                        
+                        <form id="demoForm">
+                            <div class="mb-4">
+                                <label class="form-label">Nama Lengkap</label>
+                                <input type="text" name="nama_lengkap" class="form-control" 
+                                       pattern="[a-zA-Z\s]+" 
+                                       title="Nama lengkap hanya boleh berisi huruf dan spasi"
+                                       onkeypress="return isLetterKey(event)"
+                                       placeholder="Masukkan nama lengkap">
+                                <small class="form-text text-muted">Hanya boleh berisi huruf dan spasi, tidak boleh angka atau simbol</small>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="email" class="form-control" 
+                                       pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" 
+                                       title="Masukkan email yang valid seperti: contoh@email.com"
+                                       placeholder="contoh@email.com">
+                                <small class="form-text text-muted">Format email yang valid, tidak boleh ada karakter aneh</small>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label">NIS</label>
+                                <input type="tel" name="nis" class="form-control" 
+                                       pattern="[0-9]*" inputmode="numeric" 
+                                       onkeypress="return isNumberKey(event)" 
+                                       onpaste="return false" 
+                                       placeholder="Masukkan NIS (angka saja)">
+                                <small class="form-text text-muted">Hanya boleh input angka, maksimal 20 digit</small>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label">Kelas</label>
+                                <select name="kelas" class="form-select" required>
+                                    <option value="">Pilih Kelas...</option>
+                                    <option value="10">10</option>
+                                    <option value="11">11</option>
+                                    <option value="12">12</option>
+                                </select>
+                                <small class="form-text text-muted">Pilih kelas dari dropdown</small>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label">Nomor HP</label>
+                                <input type="tel" name="phone_number" class="form-control" 
+                                       pattern="[0-9]*" inputmode="numeric" 
+                                       onkeypress="return isNumberKey(event)" 
+                                       onpaste="return false" 
+                                       placeholder="08xxxxxxxxxx">
+                                <small class="form-text text-muted">Hanya boleh input angka dan harus berawalan 08</small>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label">Telepon Wali</label>
+                                <input type="tel" name="telepon_wali" class="form-control" 
+                                       pattern="[0-9]*" inputmode="numeric" 
+                                       onkeypress="return isNumberKey(event)" 
+                                       onpaste="return false" 
+                                       placeholder="08xxxxxxxxxx">
+                                <small class="form-text text-muted">Hanya boleh input angka dan harus berawalan 08</small>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-check-circle me-2"></i>Test Validasi
+                            </button>
+                        </form>
+                        
+                        <div class="mt-4">
+                            <h5>Fitur Validasi:</h5>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <h6>Nama Lengkap:</h6>
+                                    <ul class="list-unstyled">
+                                        <li><i class="bi bi-check-circle text-success me-2"></i>Hanya huruf dan spasi</li>
+                                        <li><i class="bi bi-check-circle text-success me-2"></i>Memblokir angka dan simbol</li>
+                                        <li><i class="bi bi-check-circle text-success me-2"></i>Minimal 2 karakter</li>
+                                        <li><i class="bi bi-check-circle text-success me-2"></i>Validasi real-time</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-3">
+                                    <h6>Email:</h6>
+                                    <ul class="list-unstyled">
+                                        <li><i class="bi bi-check-circle text-success me-2"></i>Format email yang valid</li>
+                                        <li><i class="bi bi-check-circle text-success me-2"></i>Memblokir karakter aneh</li>
+                                        <li><i class="bi bi-check-circle text-success me-2"></i>Validasi real-time</li>
+                                        <li><i class="bi bi-check-circle text-success me-2"></i>Contoh: user@domain.com</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-3">
+                                    <h6>NIS:</h6>
+                                    <ul class="list-unstyled">
+                                        <li><i class="bi bi-check-circle text-success me-2"></i>Hanya menerima input angka</li>
+                                        <li><i class="bi bi-check-circle text-success me-2"></i>Memblokir huruf dan simbol</li>
+                                        <li><i class="bi bi-check-circle text-success me-2"></i>Maksimal 20 digit</li>
+                                        <li><i class="bi bi-check-circle text-success me-2"></i>Validasi real-time</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-3">
+                                    <h6>Nomor HP:</h6>
+                                    <ul class="list-unstyled">
+                                        <li><i class="bi bi-check-circle text-success me-2"></i>Hanya menerima input angka</li>
+                                        <li><i class="bi bi-check-circle text-success me-2"></i>Memblokir huruf dan simbol</li>
+                                        <li><i class="bi bi-check-circle text-success me-2"></i>Harus berawalan 08</li>
+                                        <li><i class="bi bi-check-circle text-success me-2"></i>Panjang 10-13 digit</li>
+                                        <li><i class="bi bi-check-circle text-success me-2"></i>Validasi real-time</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/phone-validation.js"></script>
+</body>
+</html>
