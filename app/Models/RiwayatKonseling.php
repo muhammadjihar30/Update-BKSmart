@@ -11,6 +11,7 @@ class RiwayatKonseling extends Model
 
     protected $table = 'riwayat_konseling';
     protected $primaryKey = 'riwayat_id';
+    public $incrementing = true;
 
     protected $fillable = [
         'booking_id',

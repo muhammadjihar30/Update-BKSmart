@@ -21,9 +21,11 @@ return new class extends Migration
             $table->boolean('is_read')->default(false);
             $table->timestamp('created_at')->useCurrent();
             
-            $table->index('user_id');
-            $table->index('status_kirim');
-            $table->index('is_read');
+            $table->index('booking_id'); // Foreign key index
+            $table->index('user_id', 'idx_user');
+            $table->index('status_kirim', 'idx_status');
+            $table->index('is_read', 'idx_is_read');
+            $table->index(['user_id', 'is_read'], 'idx_notif_user_read');
         });
     }
 

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
-    <title><?php echo $__env->yieldContent('title', 'BK Konseling'); ?> - Sistem Konseling Sekolah</title>
+    <title><?php echo $__env->yieldContent('title', $appName ?? 'BK Konseling'); ?> - Sistem Konseling Sekolah</title>
     
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -146,7 +146,8 @@
         <nav class="sidebar" id="sidebar">
             <div class="p-4">
                 <h4 class="text-white fw-bold mb-4">
-                    <i class="bi bi-journal-medical"></i> BK Konseling
+                    <i class="bi bi-journal-medical"></i> <?php echo e($appName ?? 'BK Konseling'); ?>
+
                 </h4>
                 <hr class="text-white-50">
                 <ul class="nav flex-column">
@@ -179,12 +180,14 @@
                             <h6 class="dropdown-header">Notifikasi</h6>
                             <?php if(Auth::check()): ?>
                                 <?php $__empty_1 = true; $__currentLoopData = Auth::user()->notifikasi()->orderBy('created_at', 'desc')->limit(5)->get(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $notif): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                                    <a href="#" class="dropdown-item <?php echo e($notif->is_read ? '' : 'fw-bold'); ?>">
+                                    <a href="<?php echo e(Auth::user()->isSiswa() ? route('siswa.notification.show', $notif->notifikasi_id) : route('guru.notification.show', $notif->notifikasi_id)); ?>" 
+                                       class="dropdown-item <?php echo e($notif->is_read ? '' : 'fw-bold bg-light'); ?>">
                                         <div class="d-flex align-items-start">
                                             <i class="bi <?php echo e($notif->getIconClass()); ?> text-<?php echo e($notif->getTypeColorClass()); ?> me-2"></i>
-                                            <div>
+                                            <div class="flex-grow-1">
                                                 <div class="small"><?php echo e($notif->judul); ?></div>
-                                                <div class="text-muted small"><?php echo e($notif->created_at->diffForHumans()); ?></div>
+                                                <div class="text-muted small"><?php echo e(Str::limit($notif->pesan, 50)); ?></div>
+                                                <div class="text-muted small mt-1"><?php echo e($notif->created_at->diffForHumans()); ?></div>
                                             </div>
                                         </div>
                                     </a>
@@ -198,7 +201,7 @@
                                 <?php endif; ?>
                                 <?php if(Auth::user()->notifikasi()->count() > 5): ?>
                                     <div class="dropdown-divider"></div>
-                                    <a href="<?php echo e(route(Auth::user()->isSiswa() ? 'siswa.notifications' : 'guru.dashboard')); ?>" class="dropdown-item text-center small text-primary">
+                                    <a href="<?php echo e(route(Auth::user()->isSiswa() ? 'siswa.notifications' : (Auth::user()->isAdmin() ? 'admin.notifications.index' : 'guru.dashboard'))); ?>" class="dropdown-item text-center small text-primary">
                                         Lihat Semua Notifikasi
                                     </a>
                                 <?php endif; ?>
@@ -208,17 +211,39 @@
                     
                     <!-- User Profile -->
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-person-circle fs-5"></i>
-                            <span class="ms-2 d-none d-lg-inline"><?php echo e(Auth::user()->username); ?></span>
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <?php
+                                $profile = Auth::user()->getProfile();
+                                $fotoProfil = null;
+                                if ($profile) {
+                                    $fotoProfil = $profile->foto_profil ?? null;
+                                }
+                            ?>
+                            <?php if($fotoProfil): ?>
+                                <img src="<?php echo e(asset('storage/' . $fotoProfil)); ?>" alt="Foto Profil" 
+                                     class="rounded-circle me-2" style="width: 32px; height: 32px; object-fit: cover;">
+                            <?php else: ?>
+                                <i class="bi bi-person-circle fs-5 me-2"></i>
+                            <?php endif; ?>
+                            <span class="d-none d-lg-inline"><?php echo e(Auth::user()->username); ?></span>
                         </a>
                         <div class="dropdown-menu dropdown-menu-end">
                             <div class="dropdown-header">
-                                <strong><?php echo e(Auth::user()->getProfile()->nama_lengkap ?? Auth::user()->username); ?></strong>
-                                <div class="small text-muted"><?php echo e(ucfirst(str_replace('_', ' ', Auth::user()->role))); ?></div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <?php if($fotoProfil): ?>
+                                        <img src="<?php echo e(asset('storage/' . $fotoProfil)); ?>" alt="Foto Profil" 
+                                             class="rounded-circle me-2" style="width: 48px; height: 48px; object-fit: cover;">
+                                    <?php else: ?>
+                                        <i class="bi bi-person-circle fs-3 me-2 text-muted"></i>
+                                    <?php endif; ?>
+                                    <div>
+                                        <strong class="d-block"><?php echo e(Auth::user()->getProfile()->nama_lengkap ?? Auth::user()->username); ?></strong>
+                                        <div class="small text-muted"><?php echo e(ucfirst(str_replace('_', ' ', Auth::user()->role))); ?></div>
+                                    </div>
+                                </div>
                             </div>
                             <div class="dropdown-divider"></div>
-                            <a class="dropdown-item" href="<?php echo e(route(Auth::user()->isSiswa() ? 'siswa.profile' : 'guru.profile')); ?>">
+                            <a class="dropdown-item" href="<?php echo e(Auth::user()->isSiswa() ? route('siswa.profile') : (Auth::user()->isAdmin() ? route('admin.profile') : route('guru.profile'))); ?>">
                                 <i class="bi bi-person me-2"></i> Profile
                             </a>
                             <div class="dropdown-divider"></div>

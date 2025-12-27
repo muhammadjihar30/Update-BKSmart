@@ -22,8 +22,9 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->timestamps();
             
-            $table->index('tanggal');
-            $table->index(['guru_id', 'tanggal']);
+            $table->index('tanggal', 'idx_tanggal');
+            $table->index(['guru_id', 'tanggal'], 'idx_guru_tanggal');
+            $table->index(['guru_id', 'tanggal', 'is_active'], 'idx_jadwal_guru_tanggal');
         });
     }
 

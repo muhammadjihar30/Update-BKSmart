@@ -116,8 +116,14 @@
                     </form>
                 @endif
                 
+                @if(in_array($booking->status, ['confirmed', 'completed']))
+                    <a href="{{ route('guru.bookings.export-pdf', $booking->booking_id) }}" class="btn btn-primary w-100 mb-2" target="_blank">
+                        <i class="bi bi-file-pdf me-2"></i>Export PDF
+                    </a>
+                @endif
+                
                 @if($booking->status == 'confirmed' && !$booking->riwayat)
-                    <a href="{{ route('guru.riwayat.create', $booking->booking_id) }}" class="btn btn-primary w-100">
+                    <a href="{{ route('guru.riwayat.create', $booking->booking_id) }}" class="btn btn-primary w-100 mb-2">
                         <i class="bi bi-pencil-square me-2"></i>Catat Hasil Konseling
                     </a>
                 @endif

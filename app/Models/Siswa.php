@@ -11,6 +11,7 @@ class Siswa extends Model
 
     protected $table = 'siswa';
     protected $primaryKey = 'siswa_id';
+    public $incrementing = true;
 
     protected $fillable = [
         'user_id',

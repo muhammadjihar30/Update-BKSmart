@@ -22,9 +22,19 @@
     <div class="col-lg-4">
         <div class="card">
             <div class="card-body text-center">
-                <i class="bi bi-person-circle text-primary" style="font-size: 6rem;"></i>
+                <div class="mb-3">
+                    @if($siswa->foto_profil)
+                        <img src="{{ asset('storage/' . $siswa->foto_profil) }}" alt="Foto Profil" 
+                             class="rounded-circle" style="width: 120px; height: 120px; object-fit: cover; border: 3px solid #0d6efd;">
+                    @else
+                        <i class="bi bi-person-circle text-primary" style="font-size: 6rem;"></i>
+                    @endif
+                </div>
                 <h4 class="fw-bold mt-3">{{ $siswa->nama_lengkap }}</h4>
                 <p class="text-muted">{{ $siswa->nis }}</p>
+                @if($siswa->user)
+                    <p class="text-muted small">{{ $siswa->user->email }}</p>
+                @endif
                 <div class="mt-3">
                     <span class="badge bg-primary">{{ $siswa->kelas }}</span>
                     @if($siswa->jurusan)
@@ -40,20 +50,48 @@
             </div>
             <div class="card-body">
                 <table class="table table-sm table-borderless">
-                    @if($siswa->user->phone_number)
+                    @if($siswa->user && $siswa->user->phone_number)
                         <tr>
-                            <td><i class="bi bi-phone"></i></td>
+                            <td width="30"><i class="bi bi-phone"></i></td>
                             <td>{{ $siswa->user->phone_number }}</td>
                         </tr>
                     @endif
-                    <tr>
-                        <td><i class="bi bi-envelope"></i></td>
-                        <td>{{ $siswa->user->email }}</td>
-                    </tr>
+                    @if($siswa->user)
+                        <tr>
+                            <td><i class="bi bi-envelope"></i></td>
+                            <td>{{ $siswa->user->email }}</td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-person"></i></td>
+                            <td>{{ $siswa->user->username }}</td>
+                        </tr>
+                    @endif
                     @if($siswa->alamat)
                         <tr>
                             <td><i class="bi bi-geo-alt"></i></td>
                             <td>{{ $siswa->alamat }}</td>
+                        </tr>
+                    @endif
+                    @if($siswa->tanggal_lahir)
+                        <tr>
+                            <td><i class="bi bi-calendar"></i></td>
+                            <td>{{ $siswa->tanggal_lahir->format('d F Y') }}</td>
+                        </tr>
+                    @endif
+                    <tr>
+                        <td><i class="bi bi-gender-ambiguous"></i></td>
+                        <td>{{ $siswa->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</td>
+                    </tr>
+                    @if($siswa->nama_wali)
+                        <tr>
+                            <td><i class="bi bi-person-badge"></i></td>
+                            <td>{{ $siswa->nama_wali }}</td>
+                        </tr>
+                    @endif
+                    @if($siswa->telepon_wali)
+                        <tr>
+                            <td><i class="bi bi-telephone"></i></td>
+                            <td>{{ $siswa->telepon_wali }}</td>
                         </tr>
                     @endif
                 </table>

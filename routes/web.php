@@ -50,6 +50,7 @@ Route::prefix('siswa')->name('siswa.')->middleware(['auth', 'role:siswa'])->grou
     
     // My Bookings
     Route::get('/my-bookings', [SiswaController::class, 'myBookings'])->name('my-bookings');
+    Route::get('/booking/{booking}/export-pdf', [SiswaController::class, 'exportBookingPDF'])->name('booking.export-pdf');
     Route::post('/booking/{booking}/cancel', [SiswaController::class, 'cancelBooking'])->name('booking.cancel');
     
     // Riwayat
@@ -58,6 +59,8 @@ Route::prefix('siswa')->name('siswa.')->middleware(['auth', 'role:siswa'])->grou
     
     // Notifications
     Route::get('/notifications', [SiswaController::class, 'notifications'])->name('notifications');
+    Route::get('/notification/{notification}', [\App\Http\Controllers\NotifikasiController::class, 'show'])->name('notification.show');
+    Route::post('/notification/{notification}/mark-read', [\App\Http\Controllers\NotifikasiController::class, 'markAsRead'])->name('notification.mark-read');
     
     // Profile
     Route::get('/profile', [SiswaController::class, 'profile'])->name('profile');
@@ -80,6 +83,7 @@ Route::prefix('guru')->name('guru.')->middleware(['auth', 'role:guru_bk'])->grou
     Route::get('/bookings', [GuruController::class, 'bookings'])->name('bookings');
     Route::get('/bookings/{booking}', [GuruController::class, 'bookingDetail'])->name('bookings.detail');
     Route::post('/bookings/{booking}/confirm', [GuruController::class, 'confirmBooking'])->name('bookings.confirm');
+    Route::get('/bookings/{booking}/export-pdf', [GuruController::class, 'exportBookingPDF'])->name('bookings.export-pdf');
     
     // Riwayat Konseling
     Route::get('/riwayat', [GuruController::class, 'riwayat'])->name('riwayat');
@@ -96,13 +100,36 @@ Route::prefix('guru')->name('guru.')->middleware(['auth', 'role:guru_bk'])->grou
     // Profile
     Route::get('/profile', [GuruController::class, 'profile'])->name('profile');
     Route::post('/profile', [GuruController::class, 'updateProfile'])->name('profile.update');
+    
+    // Notifications
+    Route::get('/notifications', [GuruController::class, 'notifications'])->name('notifications');
+    Route::get('/notification/{notification}', [\App\Http\Controllers\NotifikasiController::class, 'show'])->name('notification.show');
+    Route::post('/notification/{notification}/mark-read', [\App\Http\Controllers\NotifikasiController::class, 'markAsRead'])->name('notification.mark-read');
 });
 
 // Admin routes
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::get('/users/{user}/edit', [AdminController::class, 'edit'])->name('users.edit');
+    Route::put('/users/{user}', [AdminController::class, 'update'])->name('users.update');
+    Route::delete('/users/{user}', [AdminController::class, 'destroy'])->name('users.destroy');
     Route::post('/users/{user}/toggle-active', [AdminController::class, 'toggleActive'])->name('users.toggle');
+    
+    // Guru Management
+    Route::get('/guru/create', [AdminController::class, 'createGuru'])->name('guru.create');
+    Route::post('/guru', [AdminController::class, 'storeGuru'])->name('guru.store');
+    
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
+    Route::post('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
+    
+    // Profile
+    Route::get('/profile', [AdminController::class, 'profile'])->name('profile');
+    Route::post('/profile', [AdminController::class, 'updateProfile'])->name('profile.update');
+    
+    // Notifications CRUD
+    Route::resource('notifications', \App\Http\Controllers\NotifikasiController::class);
+    Route::post('/notifications/{notification}/mark-read', [\App\Http\Controllers\NotifikasiController::class, 'markAsRead'])->name('notifications.mark-read');
+    Route::post('/notifications/mark-all-read', [\App\Http\Controllers\NotifikasiController::class, 'markAllAsRead'])->name('notifications.mark-all-read');
 });
 

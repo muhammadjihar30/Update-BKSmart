@@ -18,6 +18,20 @@
     </a>
 </div>
 
+@if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>{{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
 <!-- Active Bookings -->
 <div class="card mb-4">
     <div class="card-header">
@@ -81,6 +95,11 @@
                                     <div class="alert alert-success small mb-0">
                                         <i class="bi bi-check-circle me-1"></i>
                                         Booking sudah dikonfirmasi
+                                    </div>
+                                @elseif($booking->status == 'completed')
+                                    <div class="alert alert-info small mb-0">
+                                        <i class="bi bi-check2-all me-1"></i>
+                                        Konseling selesai
                                     </div>
                                 @elseif($booking->status == 'pending')
                                     <div class="alert alert-warning small mb-0">

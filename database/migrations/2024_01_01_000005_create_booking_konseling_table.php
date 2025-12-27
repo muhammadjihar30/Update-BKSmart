@@ -23,10 +23,12 @@ return new class extends Migration
             $table->text('alasan_pembatalan')->nullable();
             $table->timestamps();
             
-            $table->index('siswa_id');
-            $table->index('guru_id');
-            $table->index('tanggal_booking');
-            $table->index('status');
+            $table->index('jadwal_id'); // Foreign key index
+            $table->index('siswa_id', 'idx_siswa');
+            $table->index('guru_id', 'idx_guru');
+            $table->index('tanggal_booking', 'idx_tanggal');
+            $table->index('status', 'idx_status');
+            $table->index(['tanggal_booking', 'status'], 'idx_booking_tanggal_status');
         });
     }
 

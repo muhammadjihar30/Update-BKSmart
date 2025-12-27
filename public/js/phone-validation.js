@@ -216,10 +216,15 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
 
-        // Validasi saat form submit
+        // Validasi saat form submit - skip untuk form profile, biarkan server validasi
         const form = phoneInput.closest('form');
-        if (form) {
+        if (form && !form.id.includes('profileForm')) {
+            // Hanya validasi untuk form selain profile form
             form.addEventListener('submit', function(e) {
+                // Skip validation jika field kosong (nullable)
+                if (phoneInput.value.trim() === '') {
+                    return true;
+                }
                 const validation = validatePhoneNumber(phoneInput.value);
                 if (!validation.valid) {
                     e.preventDefault();
@@ -229,6 +234,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
         }
+        // Untuk form profile, tidak ada preventDefault - biarkan server-side validation
     });
 
     // Validasi untuk input NIS
@@ -365,9 +371,10 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
 
-        // Validasi saat form submit
+        // Validasi saat form submit - skip untuk form profile
         const form = nameInput.closest('form');
-        if (form) {
+        if (form && !form.id.includes('profileForm')) {
+            // Hanya validasi untuk form selain profile form
             form.addEventListener('submit', function(e) {
                 const validation = validateName(nameInput.value);
                 if (!validation.valid) {
@@ -378,6 +385,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
         }
+        // Untuk form profile, tidak ada preventDefault - biarkan server-side validation
 
         // Validasi real-time saat mengetik
         nameInput.addEventListener('input', function(e) {

@@ -18,23 +18,35 @@
 <div class="card">
     <div class="card-body">
         @forelse($notifications as $notif)
-            <div class="d-flex align-items-start mb-3 pb-3 {{ !$loop->last ? 'border-bottom' : '' }}">
-                <div class="flex-shrink-0">
-                    <div class="bg-{{ $notif->getTypeColorClass() }} bg-opacity-10 rounded p-3">
-                        <i class="bi {{ $notif->getIconClass() }} text-{{ $notif->getTypeColorClass() }} fs-4"></i>
+            <a href="{{ route('siswa.notification.show', $notif->notifikasi_id) }}" 
+               class="text-decoration-none text-dark notification-item {{ !$notif->is_read ? 'unread' : '' }}"
+               style="display: block;">
+                <div class="d-flex align-items-start mb-3 pb-3 {{ !$loop->last ? 'border-bottom' : '' }} hover-bg-light p-2 rounded">
+                    <div class="flex-shrink-0">
+                        <div class="bg-{{ $notif->getTypeColorClass() }} bg-opacity-10 rounded p-3">
+                            <i class="bi {{ $notif->getIconClass() }} text-{{ $notif->getTypeColorClass() }} fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h6 class="mb-1 fw-bold">
+                                {{ $notif->judul }}
+                                @if(!$notif->is_read)
+                                    <span class="badge bg-primary ms-2">Baru</span>
+                                @endif
+                            </h6>
+                            <small class="text-muted">{{ $notif->created_at->diffForHumans() }}</small>
+                        </div>
+                        <p class="text-muted mb-1">{{ $notif->pesan }}</p>
+                        <small class="text-muted">
+                            <i class="bi bi-clock me-1"></i>{{ $notif->created_at->format('d/m/Y H:i') }}
+                            @if($notif->booking)
+                                <span class="badge bg-info ms-2">Booking #{{ $notif->booking_id }}</span>
+                            @endif
+                        </small>
                     </div>
                 </div>
-                <div class="flex-grow-1 ms-3">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <h6 class="mb-1 fw-bold">{{ $notif->judul }}</h6>
-                        <small class="text-muted">{{ $notif->created_at->diffForHumans() }}</small>
-                    </div>
-                    <p class="text-muted mb-1">{{ $notif->pesan }}</p>
-                    <small class="text-muted">
-                        <i class="bi bi-clock me-1"></i>{{ $notif->created_at->format('d/m/Y H:i') }}
-                    </small>
-                </div>
-            </div>
+            </a>
         @empty
             <div class="text-center py-5">
                 <i class="bi bi-bell-slash text-muted" style="font-size: 4rem;"></i>
@@ -50,5 +62,17 @@
         @endif
     </div>
 </div>
+
+<style>
+.notification-item:hover .hover-bg-light {
+    background-color: #f8f9fa !important;
+}
+.notification-item.unread {
+    background-color: #e7f3ff;
+}
+.notification-item.unread:hover {
+    background-color: #d4ebff !important;
+}
+</style>
 @endsection
 

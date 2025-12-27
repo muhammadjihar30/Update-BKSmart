@@ -20,9 +20,9 @@ return new class extends Migration
             $table->text('user_agent')->nullable();
             $table->timestamp('created_at')->useCurrent();
             
-            $table->index('user_id');
-            $table->index('table_name');
-            $table->index('created_at');
+            $table->index('user_id', 'idx_user');
+            $table->index('table_name', 'idx_table');
+            $table->index('created_at', 'idx_created');
         });
     }
 

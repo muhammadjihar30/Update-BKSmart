@@ -97,5 +97,35 @@ class Notifikasi extends Model
             default => 'secondary',
         };
     }
+
+    /**
+     * Get redirect URL based on notification type and booking_id
+     */
+    public function getRedirectUrl()
+    {
+        $user = $this->user;
+        if (!$user) {
+            return route('siswa.dashboard');
+        }
+
+        // If notification has booking_id, redirect to booking detail
+        if ($this->booking_id) {
+            if ($user->isSiswa()) {
+                return route('siswa.my-bookings');
+            } elseif ($user->isGuruBk()) {
+                return route('guru.bookings.detail', $this->booking_id);
+            }
+        }
+
+        // Default redirect based on user role and notification type
+        return match($this->tipe) {
+            'confirmation', 'reminder', 'update', 'cancellation' => $user->isSiswa() 
+                ? route('siswa.my-bookings') 
+                : route('guru.bookings'),
+            default => $user->isSiswa() 
+                ? route('siswa.dashboard') 
+                : route('guru.dashboard'),
+        };
+    }
 }
 

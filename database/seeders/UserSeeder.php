@@ -157,6 +157,210 @@ class UserSeeder extends Seeder
             'nama_wali' => 'Lestari Indah',
             'telepon_wali' => '081234567900',
         ]);
+
+        // Guru BK 3
+        $guru3User = User::create([
+            'username' => 'guru3',
+            'email' => 'guru3@bk.sch.id',
+            'password' => Hash::make('guru123'),
+            'role' => 'guru_bk',
+            'phone_number' => '081234567901',
+            'is_active' => true,
+        ]);
+
+        GuruBk::create([
+            'user_id' => $guru3User->user_id,
+            'nip' => '198803152012031002',
+            'nama_lengkap' => 'Bambang Wijaya, S.Pd., M.Psi',
+            'spesialisasi' => 'Konseling Keluarga & Remaja',
+            'tanggal_lahir' => '1988-03-15',
+            'jenis_kelamin' => 'L',
+            'alamat' => 'Jl. Cendrawasih No. 234, Jakarta',
+            'bio' => 'Spesialis konseling keluarga dan masalah remaja dengan pengalaman 12 tahun',
+            'is_available' => true,
+        ]);
+
+        // Guru BK 4
+        $guru4User = User::create([
+            'username' => 'guru4',
+            'email' => 'guru4@bk.sch.id',
+            'password' => Hash::make('guru123'),
+            'role' => 'guru_bk',
+            'phone_number' => '081234567902',
+            'is_active' => true,
+        ]);
+
+        GuruBk::create([
+            'user_id' => $guru4User->user_id,
+            'nip' => '199105201018032001',
+            'nama_lengkap' => 'Ratna Sari, S.Psi., M.Pd',
+            'spesialisasi' => 'Konseling Perkembangan & Belajar',
+            'tanggal_lahir' => '1991-05-20',
+            'jenis_kelamin' => 'P',
+            'alamat' => 'Jl. Melati No. 567, Jakarta',
+            'bio' => 'Ahli dalam konseling perkembangan siswa dan strategi belajar efektif',
+            'is_available' => true,
+        ]);
+
+        // Guru BK 5
+        $guru5User = User::create([
+            'username' => 'guru5',
+            'email' => 'guru5@bk.sch.id',
+            'password' => Hash::make('guru123'),
+            'role' => 'guru_bk',
+            'phone_number' => '081234567903',
+            'is_active' => true,
+        ]);
+
+        GuruBk::create([
+            'user_id' => $guru5User->user_id,
+            'nip' => '198712101014031003',
+            'nama_lengkap' => 'Dedi Kurniawan, S.Pd., M.Psi',
+            'spesialisasi' => 'Konseling Karir & Bimbingan Pilihan Jurusan',
+            'tanggal_lahir' => '1987-12-10',
+            'jenis_kelamin' => 'L',
+            'alamat' => 'Jl. Raya Pendidikan No. 890, Jakarta',
+            'bio' => 'Pakar konseling karir dan bimbingan pemilihan jurusan untuk siswa',
+            'is_available' => true,
+        ]);
+
+        // Siswa 5
+        $siswa5User = User::create([
+            'username' => 'siswa5',
+            'email' => 'siswa5@bk.sch.id',
+            'password' => Hash::make('siswa123'),
+            'role' => 'siswa',
+            'phone_number' => '081234567904',
+            'is_active' => true,
+        ]);
+
+        Siswa::create([
+            'user_id' => $siswa5User->user_id,
+            'nis' => '2022003',
+            'nama_lengkap' => 'Andi Wijaya',
+            'kelas' => 'XI',
+            'jurusan' => 'IPA',
+            'tanggal_lahir' => '2006-01-15',
+            'jenis_kelamin' => 'L',
+            'alamat' => 'Jl. Cempaka No. 111, Jakarta',
+            'nama_wali' => 'Wijaya Santoso',
+            'telepon_wali' => '081234567905',
+        ]);
+
+        // Siswa 6
+        $siswa6User = User::create([
+            'username' => 'siswa6',
+            'email' => 'siswa6@bk.sch.id',
+            'password' => Hash::make('siswa123'),
+            'role' => 'siswa',
+            'phone_number' => '081234567906',
+            'is_active' => true,
+        ]);
+
+        Siswa::create([
+            'user_id' => $siswa6User->user_id,
+            'nis' => '2022004',
+            'nama_lengkap' => 'Sari Indah',
+            'kelas' => 'XI',
+            'jurusan' => 'IPS',
+            'tanggal_lahir' => '2006-04-22',
+            'jenis_kelamin' => 'P',
+            'alamat' => 'Jl. Mawar No. 222, Jakarta',
+            'nama_wali' => 'Indah Sari',
+            'telepon_wali' => '081234567907',
+        ]);
+
+        // Siswa 7
+        $siswa7User = User::create([
+            'username' => 'siswa7',
+            'email' => 'siswa7@bk.sch.id',
+            'password' => Hash::make('siswa123'),
+            'role' => 'siswa',
+            'phone_number' => '081234567908',
+            'is_active' => true,
+        ]);
+
+        Siswa::create([
+            'user_id' => $siswa7User->user_id,
+            'nis' => '2022005',
+            'nama_lengkap' => 'Rizki Pratama',
+            'kelas' => 'XII',
+            'jurusan' => 'IPA',
+            'tanggal_lahir' => '2005-07-30',
+            'jenis_kelamin' => 'L',
+            'alamat' => 'Jl. Kenanga No. 333, Jakarta',
+            'nama_wali' => 'Pratama Rizki',
+            'telepon_wali' => '081234567909',
+        ]);
+
+        // Siswa 8
+        $siswa8User = User::create([
+            'username' => 'siswa8',
+            'email' => 'siswa8@bk.sch.id',
+            'password' => Hash::make('siswa123'),
+            'role' => 'siswa',
+            'phone_number' => '081234567910',
+            'is_active' => true,
+        ]);
+
+        Siswa::create([
+            'user_id' => $siswa8User->user_id,
+            'nis' => '2022006',
+            'nama_lengkap' => 'Putri Ayu',
+            'kelas' => 'XII',
+            'jurusan' => 'IPS',
+            'tanggal_lahir' => '2005-10-12',
+            'jenis_kelamin' => 'P',
+            'alamat' => 'Jl. Anggrek No. 444, Jakarta',
+            'nama_wali' => 'Ayu Putri',
+            'telepon_wali' => '081234567911',
+        ]);
+
+        // Siswa 9
+        $siswa9User = User::create([
+            'username' => 'siswa9',
+            'email' => 'siswa9@bk.sch.id',
+            'password' => Hash::make('siswa123'),
+            'role' => 'siswa',
+            'phone_number' => '081234567912',
+            'is_active' => true,
+        ]);
+
+        Siswa::create([
+            'user_id' => $siswa9User->user_id,
+            'nis' => '2022007',
+            'nama_lengkap' => 'Fajar Nugroho',
+            'kelas' => 'X',
+            'jurusan' => 'IPA',
+            'tanggal_lahir' => '2007-02-18',
+            'jenis_kelamin' => 'L',
+            'alamat' => 'Jl. Dahlia No. 555, Jakarta',
+            'nama_wali' => 'Nugroho Fajar',
+            'telepon_wali' => '081234567913',
+        ]);
+
+        // Siswa 10
+        $siswa10User = User::create([
+            'username' => 'siswa10',
+            'email' => 'siswa10@bk.sch.id',
+            'password' => Hash::make('siswa123'),
+            'role' => 'siswa',
+            'phone_number' => '081234567914',
+            'is_active' => true,
+        ]);
+
+        Siswa::create([
+            'user_id' => $siswa10User->user_id,
+            'nis' => '2022008',
+            'nama_lengkap' => 'Maya Sari',
+            'kelas' => 'X',
+            'jurusan' => 'IPS',
+            'tanggal_lahir' => '2007-06-05',
+            'jenis_kelamin' => 'P',
+            'alamat' => 'Jl. Flamboyan No. 666, Jakarta',
+            'nama_wali' => 'Sari Maya',
+            'telepon_wali' => '081234567915',
+        ]);
     }
 }
 

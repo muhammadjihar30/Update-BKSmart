@@ -17,7 +17,12 @@
         <div class="card">
             <div class="card-body text-center">
                 <div class="mb-3">
-                    <i class="bi bi-person-circle text-primary" style="font-size: 6rem;"></i>
+                    @if($guru->foto_profil)
+                        <img src="{{ asset('storage/' . $guru->foto_profil) }}" alt="Foto Profil" 
+                             class="rounded-circle" style="width: 150px; height: 150px; object-fit: cover; border: 3px solid #0d6efd;">
+                    @else
+                        <i class="bi bi-person-circle text-primary" style="font-size: 6rem;"></i>
+                    @endif
                 </div>
                 <h4 class="fw-bold">{{ $guru->nama_lengkap }}</h4>
                 <p class="text-muted">{{ Auth::user()->email }}</p>
@@ -28,8 +33,8 @@
                     @endif
                 </div>
                 <div class="mt-3">
-                    <span class="badge bg-{{ $guru->is_available ? 'success' : 'secondary' }}">
-                        {{ $guru->is_available ? 'Tersedia' : 'Tidak Tersedia' }}
+                    <span class="badge bg-{{ ($guru->is_available ?? false) ? 'success' : 'secondary' }}">
+                        {{ ($guru->is_available ?? false) ? 'Tersedia' : 'Tidak Tersedia' }}
                     </span>
                 </div>
             </div>
@@ -42,8 +47,27 @@
                 <h5 class="mb-0"><i class="bi bi-pencil me-2"></i>Edit Profile</h5>
             </div>
             <div class="card-body">
-                <form method="POST" action="{{ route('guru.profile.update') }}" id="profileForm">
+                <form method="POST" action="{{ route('guru.profile.update') }}" id="profileForm" enctype="multipart/form-data">
                     @csrf
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Foto Profil</label>
+                        <input type="file" name="foto_profil" class="form-control @error('foto_profil') is-invalid @enderror" 
+                               accept="image/jpeg,image/png,image/jpg" id="fotoProfil">
+                        <small class="form-text text-muted">Format: JPG, PNG. Maksimal 5MB</small>
+                        @if($guru->foto_profil)
+                            <div class="mt-2">
+                                <small class="text-muted">Foto saat ini:</small><br>
+                                <img src="{{ asset('storage/' . $guru->foto_profil) }}" alt="Foto Profil" 
+                                     class="mt-1 rounded" style="max-width: 150px; max-height: 150px;">
+                            </div>
+                        @endif
+                        @error('foto_profil')
+                            <div class="text-danger small mt-1">
+                                <i class="bi bi-exclamation-triangle me-1"></i>{{ $message }}
+                            </div>
+                        @enderror
+                    </div>
                     
                     <div class="row">
                         <div class="col-md-6 mb-3">
@@ -117,7 +141,7 @@
                                 <input type="hidden" name="is_available" value="0">
                                 <input class="form-check-input" type="checkbox" name="is_available" id="isAvailable" 
                                        value="1"
-                                       {{ old('is_available', $guru->is_available) ? 'checked' : '' }}>
+                                       {{ old('is_available', $guru->is_available ?? false) ? 'checked' : '' }}>
                                 <label class="form-check-label" for="isAvailable">
                                     Saya tersedia untuk konseling
                                 </label>

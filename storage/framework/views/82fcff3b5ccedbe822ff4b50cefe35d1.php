@@ -175,13 +175,57 @@
     </div>
 </div>
 
-<!-- Upcoming Bookings -->
+<!-- Notifications and Upcoming Bookings -->
 <div class="row mt-4">
-    <div class="col-12">
+    <!-- Notifications -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-bell me-2"></i>Notifikasi</span>
+                <a href="<?php echo e(route('guru.notifications')); ?>" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                <?php
+                    $unreadNotifications = Auth::user()->notifikasi()->orderBy('created_at', 'desc')->limit(5)->get();
+                ?>
+                <?php $__empty_1 = true; $__currentLoopData = $unreadNotifications; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $notif): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                    <a href="<?php echo e(route('guru.notification.show', $notif->notifikasi_id)); ?>" 
+                       class="text-decoration-none text-dark d-block">
+                        <div class="d-flex align-items-start mb-3 pb-3 <?php echo e(!$loop->last ? 'border-bottom' : ''); ?> hover-bg-light p-2 rounded">
+                            <div class="flex-shrink-0">
+                                <div class="bg-<?php echo e($notif->getTypeColorClass()); ?> bg-opacity-10 rounded p-2">
+                                    <i class="bi <?php echo e($notif->getIconClass()); ?> text-<?php echo e($notif->getTypeColorClass()); ?>"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-1 small fw-bold <?php echo e(!$notif->is_read ? 'text-primary' : ''); ?>">
+                                    <?php echo e($notif->judul); ?>
+
+                                    <?php if(!$notif->is_read): ?>
+                                        <span class="badge bg-primary ms-1">Baru</span>
+                                    <?php endif; ?>
+                                </h6>
+                                <p class="small text-muted mb-1"><?php echo e(Str::limit($notif->pesan, 60)); ?></p>
+                                <small class="text-muted"><?php echo e($notif->created_at->diffForHumans()); ?></small>
+                            </div>
+                        </div>
+                    </a>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                    <div class="text-center py-4">
+                        <i class="bi bi-bell-slash text-muted" style="font-size: 2rem;"></i>
+                        <p class="text-muted small mt-2 mb-0">Tidak ada notifikasi</p>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Upcoming Bookings -->
+    <div class="col-lg-6">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-calendar-range me-2"></i>Booking Mendatang</span>
-                <a href="<?php echo e(route('guru.bookings')); ?>" class="btn btn-sm btn-outline-primary">Lihat Semua Booking</a>
+                <a href="<?php echo e(route('guru.bookings')); ?>" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
             </div>
             <div class="card-body">
                 <div class="table-responsive">

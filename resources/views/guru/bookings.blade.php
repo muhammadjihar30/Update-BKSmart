@@ -75,9 +75,16 @@
                             <td><span class="badge bg-{{ $booking->getPriorityBadgeClass() }}">{{ ucfirst($booking->tingkat_prioritas) }}</span></td>
                             <td><span class="badge bg-{{ $booking->getStatusBadgeClass() }}">{{ ucfirst($booking->status) }}</span></td>
                             <td>
-                                <a href="{{ route('guru.bookings.detail', $booking->booking_id) }}" class="btn btn-sm btn-primary">
-                                    <i class="bi bi-eye"></i> Detail
-                                </a>
+                                <div class="d-flex gap-1">
+                                    <a href="{{ route('guru.bookings.detail', $booking->booking_id) }}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-eye"></i> Detail
+                                    </a>
+                                    @if(in_array($booking->status, ['confirmed', 'completed']))
+                                        <a href="{{ route('guru.bookings.export-pdf', $booking->booking_id) }}" class="btn btn-sm btn-danger" target="_blank" title="Export PDF">
+                                            <i class="bi bi-file-pdf"></i> PDF
+                                        </a>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty

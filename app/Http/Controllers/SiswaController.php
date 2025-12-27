@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class SiswaController extends Controller
 {
@@ -132,7 +134,7 @@ class SiswaController extends Controller
             // Update jadwal terisi
             $jadwal->increment('terisi');
 
-            // Create notification
+            // Create notification for student
             Notifikasi::create([
                 'user_id' => Auth::id(),
                 'booking_id' => $booking->booking_id,
@@ -145,6 +147,23 @@ class SiswaController extends Controller
                 'status_kirim' => 'sent',
                 'waktu_kirim' => now(),
             ]);
+
+            // Create notification for guru
+            $guruUser = \App\Models\User::where('user_id', $jadwal->guruBk->user_id)->first();
+            if ($guruUser) {
+                Notifikasi::create([
+                    'user_id' => $guruUser->user_id,
+                    'booking_id' => $booking->booking_id,
+                    'tipe' => 'update',
+                    'judul' => 'Booking Baru dari ' . $siswa->nama_lengkap,
+                    'pesan' => 'Ada booking baru dari ' . $siswa->nama_lengkap . ' untuk tanggal ' . 
+                              $jadwal->tanggal->format('d/m/Y') . ' pukul ' . 
+                              substr($jadwal->waktu_mulai, 0, 5) . '. Jenis masalah: ' . ucfirst($validated['jenis_masalah']),
+                    'channel' => 'in_app',
+                    'status_kirim' => 'sent',
+                    'waktu_kirim' => now(),
+                ]);
+            }
 
             DB::commit();
 
@@ -176,6 +195,29 @@ class SiswaController extends Controller
             ->paginate(10);
 
         return view('siswa.my-bookings', compact('activeBookings', 'pastBookings'));
+    }
+
+    public function exportBookingPDF($bookingId)
+    {
+        $booking = BookingKonseling::with(['siswa', 'guruBk', 'jadwal'])
+            ->findOrFail($bookingId);
+        
+        $siswa = Auth::user()->siswa;
+        
+        // Validasi: hanya siswa pemilik booking yang bisa export
+        if ($booking->siswa_id != $siswa->siswa_id) {
+            abort(403, 'Unauthorized');
+        }
+
+        // Validasi: hanya bisa export jika booking sudah dikonfirmasi atau completed
+        if (!in_array($booking->status, ['confirmed', 'completed'])) {
+            return back()->with('error', 'PDF hanya dapat di-export untuk booking yang sudah dikonfirmasi oleh guru BK.');
+        }
+
+        $pdf = Pdf::loadView('siswa.booking-pdf', compact('booking'));
+        $filename = 'Booking_' . $booking->booking_id . '_' . now()->format('YmdHis') . '.pdf';
+        
+        return $pdf->download($filename);
     }
 
     public function cancelBooking(Request $request, $bookingId)
@@ -270,6 +312,7 @@ class SiswaController extends Controller
     public function profile()
     {
         $siswa = Auth::user()->siswa;
+        
         return view('siswa.profile', compact('siswa'));
     }
 
@@ -292,6 +335,7 @@ class SiswaController extends Controller
                 'nama_wali' => 'nullable|string|max:100',
                 'telepon_wali' => 'nullable|string|max:20',
                 'phone_number' => 'nullable|string|max:20',
+                'foto_profil' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
             ], [
                 'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
                 'nama_lengkap.max' => 'Nama lengkap maksimal 100 karakter.',
@@ -302,33 +346,58 @@ class SiswaController extends Controller
                 'nama_wali.max' => 'Nama wali maksimal 100 karakter.',
                 'telepon_wali.max' => 'Telepon wali maksimal 20 karakter.',
                 'phone_number.max' => 'Nomor HP maksimal 20 karakter.',
+                'foto_profil.image' => 'File harus berupa gambar.',
+                'foto_profil.mimes' => 'Format gambar harus JPG, JPEG, atau PNG.',
+                'foto_profil.max' => 'Ukuran gambar maksimal 5MB.',
             ]);
 
             DB::beginTransaction();
             
             try {
-                // Update data siswa - langsung assign ke model
-                $siswa->nama_lengkap = trim($validated['nama_lengkap']);
-                $siswa->kelas = $validated['kelas'];
-                $siswa->jurusan = !empty(trim($validated['jurusan'] ?? '')) ? trim($validated['jurusan']) : null;
-                $siswa->tanggal_lahir = !empty($validated['tanggal_lahir'] ?? '') ? $validated['tanggal_lahir'] : null;
-                $siswa->alamat = !empty(trim($validated['alamat'] ?? '')) ? trim($validated['alamat']) : null;
-                $siswa->nama_wali = !empty(trim($validated['nama_wali'] ?? '')) ? trim($validated['nama_wali']) : null;
-                $siswa->telepon_wali = !empty(trim($validated['telepon_wali'] ?? '')) ? trim($validated['telepon_wali']) : null;
+                // Update data siswa menggunakan update() method
+                $siswaData = [
+                    'nama_lengkap' => trim($validated['nama_lengkap']),
+                    'kelas' => $validated['kelas'],
+                    'jurusan' => !empty(trim($validated['jurusan'] ?? '')) ? trim($validated['jurusan']) : null,
+                    'tanggal_lahir' => !empty($validated['tanggal_lahir'] ?? '') ? $validated['tanggal_lahir'] : null,
+                    'alamat' => !empty(trim($validated['alamat'] ?? '')) ? trim($validated['alamat']) : null,
+                    'nama_wali' => !empty(trim($validated['nama_wali'] ?? '')) ? trim($validated['nama_wali']) : null,
+                    'telepon_wali' => !empty(trim($validated['telepon_wali'] ?? '')) ? trim($validated['telepon_wali']) : null,
+                ];
                 
                 // Simpan perubahan siswa
-                $siswa->save();
+                $updated = $siswa->update($siswaData);
+                
+                if (!$updated) {
+                    throw new \Exception('Gagal menyimpan data siswa');
+                }
 
                 // Update phone number di user
-                $user->phone_number = !empty(trim($validated['phone_number'] ?? '')) ? trim($validated['phone_number']) : null;
-                $user->save();
+                if (isset($validated['phone_number'])) {
+                    $user->phone_number = !empty(trim($validated['phone_number'])) ? trim($validated['phone_number']) : null;
+                    if (!$user->save()) {
+                        throw new \Exception('Gagal menyimpan nomor telepon');
+                    }
+                }
+
+                // Handle foto profil upload
+                if ($request->hasFile('foto_profil')) {
+                    // Hapus foto lama jika ada
+                    if ($siswa->foto_profil && Storage::disk('public')->exists($siswa->foto_profil)) {
+                        Storage::disk('public')->delete($siswa->foto_profil);
+                    }
+
+                    // Simpan foto baru
+                    $fotoPath = $request->file('foto_profil')->store('profiles/siswa', 'public');
+                    $siswa->foto_profil = $fotoPath;
+                    $siswa->save();
+                }
 
                 DB::commit();
 
                 Log::info('Profile siswa berhasil diupdate', [
                     'user_id' => Auth::id(),
                     'siswa_id' => $siswa->siswa_id,
-                    'data' => $updateData
                 ]);
 
                 return redirect()->route('siswa.profile')->with('success', 'Profile berhasil diupdate.');
@@ -346,6 +415,10 @@ class SiswaController extends Controller
             if (DB::transactionLevel() > 0) {
                 DB::rollBack();
             }
+            Log::warning('Validation error saat update profile siswa', [
+                'user_id' => Auth::id(),
+                'errors' => $e->errors()
+            ]);
             return redirect()->route('siswa.profile')->withErrors($e->errors())->withInput();
         } catch (\Exception $e) {
             if (DB::transactionLevel() > 0) {
@@ -355,7 +428,9 @@ class SiswaController extends Controller
                 'user_id' => Auth::id(),
                 'trace' => $e->getTraceAsString()
             ]);
-            return redirect()->route('siswa.profile')->with('error', 'Terjadi kesalahan saat mengupdate profile: ' . $e->getMessage())->withInput();
+            return redirect()->route('siswa.profile')
+                ->with('error', 'Terjadi kesalahan saat mengupdate profile: ' . $e->getMessage())
+                ->withInput();
         }
     }
 }

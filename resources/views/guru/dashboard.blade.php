@@ -170,13 +170,56 @@
     </div>
 </div>
 
-<!-- Upcoming Bookings -->
+<!-- Notifications and Upcoming Bookings -->
 <div class="row mt-4">
-    <div class="col-12">
+    <!-- Notifications -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-bell me-2"></i>Notifikasi</span>
+                <a href="{{ route('guru.notifications') }}" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                @php
+                    $unreadNotifications = Auth::user()->notifikasi()->orderBy('created_at', 'desc')->limit(5)->get();
+                @endphp
+                @forelse($unreadNotifications as $notif)
+                    <a href="{{ route('guru.notification.show', $notif->notifikasi_id) }}" 
+                       class="text-decoration-none text-dark d-block">
+                        <div class="d-flex align-items-start mb-3 pb-3 {{ !$loop->last ? 'border-bottom' : '' }} hover-bg-light p-2 rounded">
+                            <div class="flex-shrink-0">
+                                <div class="bg-{{ $notif->getTypeColorClass() }} bg-opacity-10 rounded p-2">
+                                    <i class="bi {{ $notif->getIconClass() }} text-{{ $notif->getTypeColorClass() }}"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-1 small fw-bold {{ !$notif->is_read ? 'text-primary' : '' }}">
+                                    {{ $notif->judul }}
+                                    @if(!$notif->is_read)
+                                        <span class="badge bg-primary ms-1">Baru</span>
+                                    @endif
+                                </h6>
+                                <p class="small text-muted mb-1">{{ Str::limit($notif->pesan, 60) }}</p>
+                                <small class="text-muted">{{ $notif->created_at->diffForHumans() }}</small>
+                            </div>
+                        </div>
+                    </a>
+                @empty
+                    <div class="text-center py-4">
+                        <i class="bi bi-bell-slash text-muted" style="font-size: 2rem;"></i>
+                        <p class="text-muted small mt-2 mb-0">Tidak ada notifikasi</p>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    </div>
+    
+    <!-- Upcoming Bookings -->
+    <div class="col-lg-6">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-calendar-range me-2"></i>Booking Mendatang</span>
-                <a href="{{ route('guru.bookings') }}" class="btn btn-sm btn-outline-primary">Lihat Semua Booking</a>
+                <a href="{{ route('guru.bookings') }}" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
             </div>
             <div class="card-body">
                 <div class="table-responsive">

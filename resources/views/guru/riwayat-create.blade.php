@@ -121,8 +121,9 @@
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Rujukan</label>
                             <div class="form-check mt-2">
-                                <input class="form-check-input" type="checkbox" name="perlu_rujukan" id="perluRujukan" 
-                                       {{ old('perlu_rujukan') ? 'checked' : '' }}>
+                                <input type="hidden" name="perlu_rujukan" value="0">
+                                <input class="form-check-input" type="checkbox" name="perlu_rujukan" id="perluRujukan" value="1"
+                                       {{ old('perlu_rujukan', false) ? 'checked' : '' }}>
                                 <label class="form-check-label" for="perluRujukan">
                                     Perlu rujukan ke pihak lain
                                 </label>

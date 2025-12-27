@@ -27,8 +27,9 @@ return new class extends Migration
             $table->string('lampiran', 255)->nullable();
             $table->timestamps();
             
-            $table->index('siswa_id');
-            $table->index('tanggal_konseling');
+            $table->index('guru_id'); // Foreign key index
+            $table->index('siswa_id', 'idx_siswa');
+            $table->index('tanggal_konseling', 'idx_tanggal');
         });
     }
 

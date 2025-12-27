@@ -23,8 +23,8 @@ return new class extends Migration
             $table->string('foto_profil', 255)->nullable();
             $table->timestamps();
             
-            $table->index('nis');
-            $table->index('kelas');
+            $table->index('nis', 'idx_nis');
+            $table->index('kelas', 'idx_kelas');
         });
     }
 

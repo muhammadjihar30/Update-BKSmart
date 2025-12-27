@@ -11,12 +11,46 @@
 @endsection
 
 @section('content')
+
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
+@if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-circle me-2"></i>{{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
+@if($errors->any())
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <h6 class="alert-heading"><i class="bi bi-exclamation-triangle me-2"></i>Terdapat kesalahan:</h6>
+        <ul class="mb-0">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
 <div class="row">
     <div class="col-lg-4">
         <div class="card">
             <div class="card-body text-center">
                 <div class="mb-3">
-                    <i class="bi bi-person-circle text-primary" style="font-size: 6rem;"></i>
+                    @if($siswa->foto_profil)
+                        <img src="{{ asset('storage/' . $siswa->foto_profil) }}" alt="Foto Profil" 
+                             class="rounded-circle" style="width: 150px; height: 150px; object-fit: cover; border: 3px solid #0d6efd;"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <i class="bi bi-person-circle text-primary" style="font-size: 6rem; display: none;"></i>
+                    @else
+                        <i class="bi bi-person-circle text-primary" style="font-size: 6rem;"></i>
+                    @endif
                 </div>
                 <h4 class="fw-bold">{{ $siswa->nama_lengkap }}</h4>
                 <p class="text-muted">{{ Auth::user()->email }}</p>
@@ -36,8 +70,29 @@
                 <h5 class="mb-0"><i class="bi bi-pencil me-2"></i>Edit Profile</h5>
             </div>
             <div class="card-body">
-                <form method="POST" action="{{ route('siswa.profile.update') }}" id="profileForm">
+                <form method="POST" action="{{ route('siswa.profile.update') }}" id="profileForm" enctype="multipart/form-data">
                     @csrf
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Foto Profil</label>
+                        <input type="file" name="foto_profil" class="form-control @error('foto_profil') is-invalid @enderror" 
+                               accept="image/jpeg,image/png,image/jpg" id="fotoProfil">
+                        <small class="form-text text-muted">Format: JPG, PNG. Maksimal 5MB</small>
+                        @if($siswa->foto_profil)
+                            <div class="mt-2">
+                                <small class="text-muted">Foto saat ini:</small><br>
+                                <img src="{{ asset('storage/' . $siswa->foto_profil) }}" alt="Foto Profil" 
+                                     class="mt-1 rounded" style="max-width: 150px; max-height: 150px; object-fit: cover;"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <small class="text-danger" style="display: none;">Foto tidak dapat dimuat</small>
+                            </div>
+                        @endif
+                        @error('foto_profil')
+                            <div class="text-danger small mt-1">
+                                <i class="bi bi-exclamation-triangle me-1"></i>{{ $message }}
+                            </div>
+                        @enderror
+                    </div>
                     
                     <div class="row">
                         <div class="col-md-6 mb-3">
@@ -50,8 +105,6 @@
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Nama Lengkap</label>
                             <input type="text" name="nama_lengkap" class="form-control" value="{{ old('nama_lengkap', $siswa->nama_lengkap) }}" 
-                                   pattern="[a-zA-Z\s\.\']+" 
-                                   title="Nama lengkap hanya boleh berisi huruf, spasi, titik, dan apostrof"
                                    required>
                             @error('nama_lengkap')
                                 <div class="text-danger small mt-1">
@@ -79,7 +132,7 @@
                         
                         <div class="col-md-4 mb-3">
                             <label class="form-label">Jurusan</label>
-                            <input type="text" name="jurusan" class="form-control" value="{{ old('jurusan', $siswa->jurusan ?? '') }}" placeholder="Contoh: Teknik Informatika">
+                            <input type="text" name="jurusan" class="form-control" value="{{ old('jurusan', $siswa->jurusan ?? '') }}" placeholder="Contoh: Teknik Permesinan">
                             @error('jurusan')
                                 <div class="text-danger small mt-1">
                                     <i class="bi bi-exclamation-triangle me-1"></i>{{ $message }}
@@ -112,8 +165,6 @@
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Nama Wali</label>
                             <input type="text" name="nama_wali" class="form-control" value="{{ old('nama_wali', $siswa->nama_wali ?? '') }}" 
-                                   pattern="[a-zA-Z\s\.\']*" 
-                                   title="Nama wali hanya boleh berisi huruf, spasi, titik, dan apostrof"
                                    placeholder="Nama wali murid">
                             @error('nama_wali')
                                 <div class="text-danger small mt-1">
@@ -153,7 +204,7 @@
                     </div>
                     
                     <div class="d-flex justify-content-end gap-2">
-                        <button type="submit" class="btn btn-primary">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
                             <i class="bi bi-check-circle me-2"></i>Simpan Perubahan
                         </button>
                     </div>
@@ -162,6 +213,49 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('profileForm');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    if (form && submitBtn) {
+        // Debug logging
+        form.addEventListener('submit', function(e) {
+            console.log('Form submit event triggered');
+            console.log('Form action:', form.action);
+            console.log('Form method:', form.method);
+            
+            // Check if form is valid
+            if (!form.checkValidity()) {
+                console.log('Form validation failed');
+                e.preventDefault();
+                e.stopPropagation();
+                form.classList.add('was-validated');
+                return false;
+            }
+            
+            // Disable button to prevent double submit
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...';
+            
+            // Form akan submit secara normal
+            return true;
+        });
+        
+        // Re-enable button if form validation fails
+        form.addEventListener('invalid', function(e) {
+            setTimeout(function() {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Simpan Perubahan';
+            }, 100);
+        }, true);
+    }
+});
+</script>
+@endpush
+
 @endsection
 
 

@@ -22,6 +22,7 @@ class User extends Authenticatable
         'phone_number',
         'is_active',
         'last_login',
+        'remember_token',
     ];
 
     protected $hidden = [
@@ -80,6 +81,15 @@ class User extends Authenticatable
             return $this->guruBk;
         }
         return null;
+    }
+
+    /**
+     * Get the route key for the model.
+     * This ensures route model binding works with user_id instead of id
+     */
+    public function getRouteKeyName()
+    {
+        return 'user_id';
     }
 }
 

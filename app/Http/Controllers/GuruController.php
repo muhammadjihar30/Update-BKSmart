@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class GuruController extends Controller
 {
@@ -251,6 +253,24 @@ class GuruController extends Controller
         }
     }
 
+    public function exportBookingPDF($bookingId)
+    {
+        $guru = Auth::user()->guruBk;
+        $booking = BookingKonseling::with(['siswa', 'guruBk', 'jadwal'])
+            ->where('guru_id', $guru->guru_id)
+            ->findOrFail($bookingId);
+
+        // Validasi: hanya bisa export jika booking sudah dikonfirmasi atau completed
+        if (!in_array($booking->status, ['confirmed', 'completed'])) {
+            return back()->with('error', 'PDF hanya dapat di-export untuk booking yang sudah dikonfirmasi.');
+        }
+
+        $pdf = Pdf::loadView('siswa.booking-pdf', compact('booking'));
+        $filename = 'Booking_' . $booking->booking_id . '_' . now()->format('YmdHis') . '.pdf';
+        
+        return $pdf->download($filename);
+    }
+
     public function showRiwayatForm($bookingId)
     {
         $guru = Auth::user()->guruBk;
@@ -284,11 +304,14 @@ class GuruController extends Controller
             'hasil_konseling' => 'nullable|string',
             'rekomendasi' => 'nullable|string',
             'tindak_lanjut' => 'nullable|string',
-            'perlu_rujukan' => 'boolean',
+            'perlu_rujukan' => 'nullable|in:0,1',
             'rujukan_ke' => 'nullable|string|max:100',
             'tingkat_keberhasilan' => 'required|in:1,2,3,4,5',
             'catatan_rahasia' => 'nullable|string',
         ]);
+
+        // Convert perlu_rujukan to boolean
+        $perluRujukan = filter_var($request->input('perlu_rujukan', 0), FILTER_VALIDATE_BOOLEAN);
 
         DB::beginTransaction();
         try {
@@ -303,7 +326,7 @@ class GuruController extends Controller
                 'hasil_konseling' => $validated['hasil_konseling'],
                 'rekomendasi' => $validated['rekomendasi'],
                 'tindak_lanjut' => $validated['tindak_lanjut'],
-                'perlu_rujukan' => $request->has('perlu_rujukan'),
+                'perlu_rujukan' => $perluRujukan,
                 'rujukan_ke' => $validated['rujukan_ke'],
                 'tingkat_keberhasilan' => $validated['tingkat_keberhasilan'],
                 'catatan_rahasia' => $validated['catatan_rahasia'],
@@ -388,13 +411,14 @@ class GuruController extends Controller
             'hasil_konseling' => 'nullable|string',
             'rekomendasi' => 'nullable|string',
             'tindak_lanjut' => 'nullable|string',
-            'perlu_rujukan' => 'boolean',
+            'perlu_rujukan' => 'nullable|in:0,1',
             'rujukan_ke' => 'nullable|string|max:100',
             'tingkat_keberhasilan' => 'required|in:1,2,3,4,5',
             'catatan_rahasia' => 'nullable|string',
         ]);
 
-        $validated['perlu_rujukan'] = $request->has('perlu_rujukan');
+        // Convert perlu_rujukan to boolean
+        $validated['perlu_rujukan'] = filter_var($request->input('perlu_rujukan', 0), FILTER_VALIDATE_BOOLEAN);
 
         $riwayat->update($validated);
 
@@ -402,36 +426,77 @@ class GuruController extends Controller
             ->with('success', 'Riwayat konseling berhasil diupdate.');
     }
 
-    public function students()
+    public function students(Request $request)
     {
         $guru = Auth::user()->guruBk;
         
-        $students = $guru->bookings()
-            ->with('siswa')
-            ->select('siswa_id')
+        // Ambil semua siswa yang terhubung dengan akun user (bukan hanya yang sudah booking)
+        $query = \App\Models\Siswa::with('user')
+            ->whereHas('user', function($userQuery) {
+                $userQuery->where('role', 'siswa')
+                          ->where('is_active', true);
+            }); // Hanya siswa yang terhubung dengan akun user aktif
+        
+        // Filter berdasarkan kelas jika ada
+        if ($request->filled('kelas') && in_array($request->kelas, ['10', '11', '12'])) {
+            $query->where('kelas', $request->kelas);
+        }
+        
+        // Filter berdasarkan jurusan jika ada
+        if ($request->filled('jurusan')) {
+            $query->where('jurusan', $request->jurusan);
+        }
+        
+        // Search
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nama_lengkap', 'like', "%{$search}%")
+                  ->orWhere('nis', 'like', "%{$search}%")
+                  ->orWhereHas('user', function($userQuery) use ($search) {
+                      $userQuery->where('email', 'like', "%{$search}%")
+                                ->orWhere('username', 'like', "%{$search}%");
+                  });
+            });
+        }
+        
+        $students = $query->orderBy('kelas')
+            ->orderBy('nama_lengkap')
+            ->get();
+        
+        // Kelompokkan siswa berdasarkan kelas
+        $studentsByClass = $students->groupBy('kelas');
+        
+        // Daftar kelas tetap: 10, 11, 12
+        $classes = ['10', '11', '12'];
+        
+        // Ambil daftar jurusan yang ada dari semua siswa yang terhubung dengan akun
+        $jurusans = \App\Models\Siswa::whereHas('user', function($userQuery) {
+                $userQuery->where('role', 'siswa')
+                          ->where('is_active', true);
+            })
+            ->whereNotNull('jurusan')
+            ->select('jurusan')
             ->distinct()
-            ->get()
-            ->pluck('siswa')
-            ->unique('siswa_id');
+            ->orderBy('jurusan')
+            ->pluck('jurusan');
 
-        return view('guru.students', compact('students'));
+        return view('guru.students', compact('students', 'studentsByClass', 'classes', 'jurusans'));
     }
 
     public function studentDetail($siswaId)
     {
         $guru = Auth::user()->guruBk;
         
-        // Verify this student has had sessions with this guru
-        $hasSession = $guru->bookings()
-            ->where('siswa_id', $siswaId)
-            ->exists();
+        // Ambil data siswa yang terhubung dengan akun user
+        $siswa = \App\Models\Siswa::with('user')
+            ->whereHas('user', function($userQuery) {
+                $userQuery->where('role', 'siswa')
+                          ->where('is_active', true);
+            })
+            ->findOrFail($siswaId);
 
-        if (!$hasSession) {
-            abort(403, 'Unauthorized');
-        }
-
-        $siswa = \App\Models\Siswa::findOrFail($siswaId);
-        
+        // Ambil booking siswa dengan guru ini (jika ada)
         $bookings = BookingKonseling::where('siswa_id', $siswaId)
             ->where('guru_id', $guru->guru_id)
             ->orderBy('tanggal_booking', 'desc')
@@ -445,9 +510,27 @@ class GuruController extends Controller
         return view('guru.student-detail', compact('siswa', 'bookings', 'riwayatList'));
     }
 
+    public function notifications()
+    {
+        $notifications = Auth::user()->notifikasi()
+            ->orderBy('created_at', 'desc')
+            ->paginate(20);
+
+        // Mark all as read when viewing notifications page
+        Auth::user()->notifikasi()->unread()->update(['is_read' => true]);
+
+        return view('guru.notifications', compact('notifications'));
+    }
+
     public function profile()
     {
         $guru = Auth::user()->guruBk;
+        
+        if (!$guru) {
+            return redirect()->route('guru.dashboard')
+                ->with('error', 'Data profil guru tidak ditemukan. Silakan hubungi administrator.');
+        }
+        
         return view('guru.profile', compact('guru'));
     }
 
@@ -466,10 +549,14 @@ class GuruController extends Controller
                 'bio' => 'nullable|string|max:500',
                 'alamat' => 'nullable|string|max:255',
                 'phone_number' => 'nullable|string|max:20|regex:/^08[0-9]{8,11}$/',
+                'foto_profil' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
             ], [
                 'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
                 'nama_lengkap.regex' => 'Nama lengkap hanya boleh berisi huruf dan spasi.',
                 'phone_number.regex' => 'Nomor HP harus berawalan 08 dan terdiri dari 10-13 digit angka.',
+                'foto_profil.image' => 'File harus berupa gambar.',
+                'foto_profil.mimes' => 'Format gambar harus JPG, JPEG, atau PNG.',
+                'foto_profil.max' => 'Ukuran gambar maksimal 5MB.',
             ]);
 
             DB::beginTransaction();
@@ -494,6 +581,19 @@ class GuruController extends Controller
                 Auth::user()->update([
                     'phone_number' => trim($validated['phone_number']),
                 ]);
+            }
+
+            // Handle foto profil upload
+            if ($request->hasFile('foto_profil')) {
+                // Hapus foto lama jika ada
+                if ($guru->foto_profil && Storage::disk('public')->exists($guru->foto_profil)) {
+                    Storage::disk('public')->delete($guru->foto_profil);
+                }
+
+                // Simpan foto baru
+                $fotoPath = $request->file('foto_profil')->store('profiles/guru', 'public');
+                $guru->foto_profil = $fotoPath;
+                $guru->save();
             }
 
             DB::commit();
